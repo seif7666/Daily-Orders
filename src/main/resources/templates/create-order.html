@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create New Order</title>
+    <link rel="stylesheet" href="css/order.css">
+</head>
+<body>
+
+<div class="order-container">
+    <h1>Create New Order</h1>
+
+    <!-- Choose Restaurant -->
+    <div class="section">
+        <h2>Select Existing Restaurant</h2>
+
+        <label>
+            Restaurant Name
+            <select id="restaurantSelect">
+                <option value="">-- Select a restaurant --</option>
+                <option value="1">Pizza Palace</option>
+                <option value="2">Burger Town</option>
+                <option value="3">Sushi House</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="divider">OR</div>
+
+    <!-- Create New Restaurant -->
+    <div class="section">
+        <h2>Create New Restaurant</h2>
+
+        <label>
+            Restaurant Name
+            <input type="text" placeholder="Enter restaurant name">
+        </label>
+
+        <label>
+            Phone Number
+            <input type="tel" placeholder="Main phone number">
+        </label>
+
+        <label>
+            Additional Phone
+            <input type="tel" placeholder="Optional">
+        </label>
+    </div>
+
+    <!-- Submit -->
+    <div style="display: flex">
+        <button class="primary-btn">Create Order</button>
+        <button class="primary-btn">Cancel</button>
+    </div>
+
+</div>
+
+</body>
+</html>
