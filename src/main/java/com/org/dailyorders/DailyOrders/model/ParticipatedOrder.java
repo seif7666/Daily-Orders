@@ -1,0 +1,22 @@
+package com.org.dailyorders.DailyOrders.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.util.List;
+
+@Entity
+@Data
+public class ParticipatedOrder {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Person participant;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Order order;
+    private boolean settled;
+    private float price;
+    @OneToMany(mappedBy = "participatedOrder")
+    private List<CartItem> cartItems;
+}
