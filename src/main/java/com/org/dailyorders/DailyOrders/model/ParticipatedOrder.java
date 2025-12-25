@@ -14,7 +14,7 @@ public class ParticipatedOrder {
     @ManyToOne(fetch = FetchType.LAZY)
     private Person participant;
     @ManyToOne(fetch = FetchType.LAZY)
-    private Order order;
+    private RestaurantOrder restaurantOrder;
     private boolean settled;
     private float price;
     @OneToMany(mappedBy = "participatedOrder")

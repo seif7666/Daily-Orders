@@ -16,7 +16,7 @@ public class Person {
     private String name;
     private String token;
     @OneToMany(mappedBy = "createdBy")
-    private List<Order> orders;
+    private List<RestaurantOrder> restaurantOrders;
     @OneToMany(mappedBy = "participant")
     private List<ParticipatedOrder> participatedOrders;
 }

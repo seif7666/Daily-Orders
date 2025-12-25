@@ -17,8 +17,8 @@ public class Restaurant {
     @Column(nullable = true)
     private String anotherPhone;
 
-    @OneToMany
-    private List<Order> orders;
+    @OneToMany(mappedBy = "restaurant")
+    private List<RestaurantOrder> restaurantOrders;
     @OneToMany(mappedBy = "restaurant")
     private List<Item> items;
 }
