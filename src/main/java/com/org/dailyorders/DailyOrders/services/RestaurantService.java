@@ -35,10 +35,10 @@ public class RestaurantService {
         return restaurants;
     }
 
-    public void checkAddedItems(Restaurant restaurant, List<CartItemDTO> cartItems) throws OrderException{
+    public String checkAddedItems(Restaurant restaurant, List<CartItemDTO> cartItems) {
         List<CartItemDTO> newlyAddedItems = cartItems.stream().filter(i -> i.getPricePerItem() > 0).toList();
         if(newlyAddedItems.isEmpty()){
-            return;
+            return null;
         }
         List<Item> items= new LinkedList<>();
         for (CartItemDTO cartItem : newlyAddedItems) {
@@ -47,9 +47,10 @@ public class RestaurantService {
             item.setName(cartItem.getItemName());
             item.setPrice(cartItem.getPricePerItem());
             if (this.itemRepo.findByRestaurantAndName(restaurant, item.getName()) != null)
-                throw new OrderException(String.format("Item %s already exists for this restaurant!", item.getName()));
+                return String.format("Item %s already exists for this restaurant!", item.getName());
             items.add(item);
         }
         this.itemRepo.saveAll(items);
+        return null;
     }
 }

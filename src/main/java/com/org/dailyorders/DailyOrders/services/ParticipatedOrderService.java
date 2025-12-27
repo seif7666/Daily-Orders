@@ -66,18 +66,12 @@ public class ParticipatedOrderService {
      */
 //    @Transactional(rollbackFor=Exception.class)
     public String  placeOrder(ReceivedPlacedOrder placedOrderDTO, int personId) {
-        System.out.println(placedOrderDTO);
         RestaurantOrder order = orderRepository.findById(placedOrderDTO.getOrderID()).get();
-        System.out.println(order);
         ParticipatedOrder participatedOrder= getExistingOrCreateNewPlacedOrder(order,personId);
-        System.out.println(participatedOrder);
-        try {
-            restaurantService.checkAddedItems(order.getRestaurant(),placedOrderDTO.getCartItems());
-        } catch (OrderException e) {
-            e.printStackTrace();
-            return e.getMessage();
-        }
-        System.out.println("Managing the Cart!");
+
+        String error=restaurantService.checkAddedItems(order.getRestaurant(),placedOrderDTO.getCartItems());
+        if(error != null)
+            return error;
         List<CartItem> cartItems= new LinkedList<>();
         for (CartItemDTO cartItemDTO : placedOrderDTO.getCartItems()){
             CartItem cartItem = new CartItem();
@@ -87,15 +81,11 @@ public class ParticipatedOrderService {
             cartItem.setParticipatedOrder(participatedOrder);
             cartItems.add(cartItem);
         }
-        System.out.printf("Cart to be saved: %s\n",cartItems);
-//        participatedOrder.setCartItems(List.copyOf(cartItems));
 //        participatedOrder.setParticipant();
         participatedOrder.setPrice(cartItems.stream()
                 .map(cartItem -> cartItem.getQuantity()* cartItem.getItem().getPrice()).reduce((float) 0, Float::sum));
         participatedOrderRepo.save(participatedOrder);
         this.cartRepo.saveAll(cartItems);
-        System.out.println("Cart has been saved!");
-        System.out.println(cartItems);
 
         return "";
     }

@@ -81,10 +81,14 @@
             },
             body: sentObject
         }).then(res => {
-            console.log(res.status);
-            alert('Item Created Successfully!\nYou can go back now.');
-        })
+            if(res.status === 201)
+                alert('Item Created Successfully!\nYou can go back now.');
+            else{
+                return res.text();
+            }
+        }).then(data=>alert(`Error\n${data}`))
             .catch(reason => {
+                console.log(reason);
                 alert(reason);
             })
     })
