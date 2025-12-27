@@ -1,5 +1,6 @@
 package com.org.dailyorders.DailyOrders.services;
 
+import com.org.dailyorders.DailyOrders.OrderException;
 import com.org.dailyorders.DailyOrders.controller.ReceivedPlacedOrder;
 import com.org.dailyorders.DailyOrders.dto.CartItemDTO;
 import com.org.dailyorders.DailyOrders.dto.PlacedOrderDTO;
@@ -64,37 +65,44 @@ public class ParticipatedOrderService {
         3- Start updating the order.
      */
 //    @Transactional(rollbackFor=Exception.class)
-    public void placeOrder(ReceivedPlacedOrder placedOrderDTO, int personId) {
-        System.out.println("Placing order");
+    public String  placeOrder(ReceivedPlacedOrder placedOrderDTO, int personId) {
+        System.out.println(placedOrderDTO);
         RestaurantOrder order = orderRepository.findById(placedOrderDTO.getOrderID()).get();
         System.out.println(order);
         ParticipatedOrder participatedOrder= getExistingOrCreateNewPlacedOrder(order,personId);
-        restaurantService.checkAddedItems(order.getRestaurant(),placedOrderDTO.getCartItems());
+        System.out.println(participatedOrder);
+        try {
+            restaurantService.checkAddedItems(order.getRestaurant(),placedOrderDTO.getCartItems());
+        } catch (OrderException e) {
+            e.printStackTrace();
+            return e.getMessage();
+        }
+        System.out.println("Managing the Cart!");
         List<CartItem> cartItems= new LinkedList<>();
         for (CartItemDTO cartItemDTO : placedOrderDTO.getCartItems()){
             CartItem cartItem = new CartItem();
             Item item= itemRepo.findByRestaurantAndName(order.getRestaurant(),cartItemDTO.getItemName());
-            System.out.println(item);
             cartItem.setItem(item);
             cartItem.setQuantity((short)cartItemDTO.getQuantity());
             cartItem.setParticipatedOrder(participatedOrder);
             cartItems.add(cartItem);
         }
-        participatedOrder.setCartItems(cartItems);
+        System.out.printf("Cart to be saved: %s\n",cartItems);
+//        participatedOrder.setCartItems(List.copyOf(cartItems));
 //        participatedOrder.setParticipant();
-        participatedOrder.setPrice(participatedOrder.getCartItems().stream()
+        participatedOrder.setPrice(cartItems.stream()
                 .map(cartItem -> cartItem.getQuantity()* cartItem.getItem().getPrice()).reduce((float) 0, Float::sum));
-        System.out.println("Saving");
-        System.out.println(participatedOrder);
         participatedOrderRepo.save(participatedOrder);
-        this.cartRepo.saveAll(participatedOrder.getCartItems());
+        this.cartRepo.saveAll(cartItems);
+        System.out.println("Cart has been saved!");
+        System.out.println(cartItems);
+
+        return "";
     }
 
     private ParticipatedOrder getExistingOrCreateNewPlacedOrder(RestaurantOrder order, int personId) {
-        System.out.println("getExistingOrCreateNewPlacedOrder");
         Optional<ParticipatedOrder> participatedOrderOptional=  this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, null);
         if(participatedOrderOptional.isPresent()) {
-            System.out.println(participatedOrderOptional.get());
             return participatedOrderOptional.get();
         }
         System.out.println("No Existing Participated Order");

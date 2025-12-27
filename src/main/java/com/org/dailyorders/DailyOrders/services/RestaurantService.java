@@ -1,5 +1,6 @@
 package com.org.dailyorders.DailyOrders.services;
 
+import com.org.dailyorders.DailyOrders.OrderException;
 import com.org.dailyorders.DailyOrders.dto.CartItemDTO;
 import com.org.dailyorders.DailyOrders.model.Item;
 import com.org.dailyorders.DailyOrders.model.Restaurant;
@@ -34,19 +35,21 @@ public class RestaurantService {
         return restaurants;
     }
 
-    public void checkAddedItems(Restaurant restaurant, List<CartItemDTO> cartItems) {
+    public void checkAddedItems(Restaurant restaurant, List<CartItemDTO> cartItems) throws OrderException{
         List<CartItemDTO> newlyAddedItems = cartItems.stream().filter(i -> i.getPricePerItem() > 0).toList();
         if(newlyAddedItems.isEmpty()){
             return;
         }
         List<Item> items= new LinkedList<>();
-        newlyAddedItems.forEach(cartItem->{
-            Item item= new Item();
+        for (CartItemDTO cartItem : newlyAddedItems) {
+            Item item = new Item();
             item.setRestaurant(restaurant);
             item.setName(cartItem.getItemName());
             item.setPrice(cartItem.getPricePerItem());
+            if (this.itemRepo.findByRestaurantAndName(restaurant, item.getName()) != null)
+                throw new OrderException(String.format("Item %s already exists for this restaurant!", item.getName()));
             items.add(item);
-        });
+        }
         this.itemRepo.saveAll(items);
     }
 }

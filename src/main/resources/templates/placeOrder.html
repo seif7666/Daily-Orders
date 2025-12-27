@@ -21,14 +21,16 @@
                     <span>
                         <label class="itemName" th:text="${item.getItemName()}" th:name="${item.getItemName()}">
                         </label>
-                            <input  class="quan" type="number" th:value="${item.getQuantity()}">
+                            <input class="quan" type="number" th:value="${item.getQuantity()}">
                     </span>
                 </li>
             </ul>
         </div>
         <div style="display: flex; justify-content: center">
             <button type="button" class="btn btn-success" id="submitOrder" style="margin: 1em">Submit Order</button>
-            <button type="button" class="btn btn-danger" style="margin: 1em">Cancel</button>
+            <a href="/">
+                <button type="button" class="btn btn-danger" style="margin: 1em">Back</button>
+            </a>
         </div>
 
     </div>
@@ -49,39 +51,42 @@
         let items = [];
 
         function getValuesFromElement(elem) {
-            let textField= elem.querySelector('.itemName');
-            let quanField= elem.querySelector('.quan');
-            let priceField= elem.querySelector('.price');
-            let price= 0;
+            let textField = elem.querySelector('.itemName');
+            let quanField = elem.querySelector('.quan');
+            let priceField = elem.querySelector('.price');
+            let price = 0;
             if (priceField != null)
-                price= priceField.value;
-            let text=textField.value;
-            if(textField.value == null) {
+                price = priceField.value;
+            let text = textField.value;
+            if (textField.value == null) {
                 console.log(textField);
                 text = textField.getAttribute('name')
             }
-            return {'itemName': text, 'quantity': quanField.value, 'pricePerItem':price};
+            return {'itemName': text, 'quantity': quanField.value, 'pricePerItem': price};
         }
+
         for (elem of listElements) {
-            let obj= getValuesFromElement(elem);
-            if (elem.quantity!==0)
+            if (elem.quantity != "0")
                 items.push(getValuesFromElement(elem));
         }
-        let sentObject=JSON.stringify({
-            orderID:order.orderID,
-            cartItems:items
+        let sentObject = JSON.stringify({
+            orderID: order.orderID,
+            cartItems: items
         });
         console.log(sentObject);
-        fetch(`/placeOrder`,{
-            method:'POST',
+        fetch(`/placeOrder`, {
+            method: 'POST',
             headers: {
                 "Content-Type": "application/json"
             },
             body: sentObject
-        }).then(res=>console.log(res))
-            .catch(reason => {
-            alert(reason);
+        }).then(res => {
+            console.log(res.status);
+            alert('Item Created Successfully!\nYou can go back now.');
         })
+            .catch(reason => {
+                alert(reason);
+            })
     })
 </script>
 
