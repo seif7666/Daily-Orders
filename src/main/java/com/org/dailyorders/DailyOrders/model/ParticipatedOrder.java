@@ -19,4 +19,15 @@ public class ParticipatedOrder {
     private float price;
     @OneToMany(mappedBy = "participatedOrder")
     private List<CartItem> cartItems;
+
+    @Override
+    public String toString() {
+        return "ParticipatedOrder{" +
+                "id=" + id +
+                ", restaurantOrder=" + restaurantOrder.getOrderID() +
+                ", settled=" + settled +
+                ", price=" + price +
+                ", cartItems=" + cartItems +
+                '}';
+    }
 }

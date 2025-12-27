@@ -16,7 +16,10 @@ body {
 .order-container {
     background: #fff;
     width: 100%;
-    max-width: 520px;
+    margin-left: 5%;
+    margin-right: 5%;
+
+    /*max-width: 520px;*/
     padding: 32px;
     border-radius: 12px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
@@ -83,4 +86,8 @@ input:focus, select:focus {
 
 .primary-btn:hover {
     background: #5a6fe0;
+}
+
+.cartItem{
+    margin: 1em;
 }

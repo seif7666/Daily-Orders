@@ -12,25 +12,25 @@
     <h1>Place your Order!</h1>
     <p class="h3 text-primary">Pick an order to join from the below.</p>
     <div class="section">
-
-        <div class="cart">
-            <form>
-                <ul id="cart">
-                    <li th:each="item : ${placedOrder.getCartItems().values()}">
-                    <span>
-                        <label th:text="${item.getItemName()}" th:name="${item.getgetItemID()}">
-                            <input type="number">
-                        </label>
-                    </span>
-                    </li>
-
-                </ul>
-            </form>
+        <div>
+            <button type="button" id="addItem" class="btn  btn-primary">Add New Item</button>
         </div>
-<!--        <ul>-->
-<!--            <li th:each="order : ${orders}"><a th:href="@{/placeOrder/(orderId=${order.getOrderId()})}"-->
-<!--                                               th:text="${order.getRestaurantName()}"/></li>-->
-<!--        </ul>-->
+        <div class="cart">
+            <ul id="cart">
+                <li class="cartItem" th:each="item : ${placedOrder.getCartItems().values()}">
+                    <span>
+                        <label class="itemName" th:text="${item.getItemName()}" th:name="${item.getItemName()}">
+                        </label>
+                            <input  class="quan" type="number" th:value="${item.getQuantity()}">
+                    </span>
+                </li>
+            </ul>
+        </div>
+        <div style="display: flex; justify-content: center">
+            <button type="button" class="btn btn-success" id="submitOrder" style="margin: 1em">Submit Order</button>
+            <button type="button" class="btn btn-danger" style="margin: 1em">Cancel</button>
+        </div>
+
     </div>
 
 </div>
@@ -38,8 +38,52 @@
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
 
-<!--<script src="js/createOrder.js"></script>-->
+<script src="js/joinOrder.js"></script>
+<script th:inline="javascript">
+    let order = [[${placedOrder}]];
+    console.log(order);
+    document.querySelector('#submitOrder').addEventListener('click', (event) => {
+        console.log('Called');
+        let listElements = document.querySelectorAll('.cartItem');
+        console.log(listElements);
+        let items = [];
 
+        function getValuesFromElement(elem) {
+            let textField= elem.querySelector('.itemName');
+            let quanField= elem.querySelector('.quan');
+            let priceField= elem.querySelector('.price');
+            let price= 0;
+            if (priceField != null)
+                price= priceField.value;
+            let text=textField.value;
+            if(textField.value == null) {
+                console.log(textField);
+                text = textField.getAttribute('name')
+            }
+            return {'itemName': text, 'quantity': quanField.value, 'pricePerItem':price};
+        }
+        for (elem of listElements) {
+            let obj= getValuesFromElement(elem);
+            if (elem.quantity!==0)
+                items.push(getValuesFromElement(elem));
+        }
+        let sentObject=JSON.stringify({
+            orderID:order.orderID,
+            cartItems:items
+        });
+        console.log(sentObject);
+        fetch(`/placeOrder`,{
+            method:'POST',
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: sentObject
+        }).then(res=>console.log(res))
+            .catch(reason => {
+            alert(reason);
+        })
+    })
+</script>
 
 </body>
 </html>

@@ -11,4 +11,6 @@ import java.util.List;
 @Repository
 public interface ItemRepo extends JpaRepository<Item,Integer> {
     List<Item> findByRestaurant(Restaurant restaurant);
+
+    Item findByRestaurantAndName(Restaurant restaurant, String itemName);
 }

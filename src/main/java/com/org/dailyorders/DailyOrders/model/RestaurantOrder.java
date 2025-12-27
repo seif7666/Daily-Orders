@@ -8,6 +8,7 @@ import java.util.List;
 
 @Entity
 @Data
+
 public class RestaurantOrder {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

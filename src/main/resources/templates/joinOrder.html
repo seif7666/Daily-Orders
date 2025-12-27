@@ -12,7 +12,7 @@
     <p class="h3 text-primary">Pick an order to join from the below.</p>
     <div class="section">
         <ul>
-            <li th:each="order : ${orders}"><a th:href="@{/placeOrder/(orderId=${order.getOrderId()})}" th:text="${order.getRestaurantName()}"/></li>
+            <li th:each="order : ${orders}"><a th:href="@{/placeOrder(orderId=${order.getOrderId()})}" th:text="${order.getRestaurantName()}"/></li>
         </ul>
     </div>
 

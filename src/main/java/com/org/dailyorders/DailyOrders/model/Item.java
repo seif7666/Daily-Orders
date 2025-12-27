@@ -13,4 +13,14 @@ public class Item {
     private Restaurant restaurant;
     private String name;
     private float price;
+
+    @Override
+    public String toString() {
+        return "Item{" +
+                "id=" + id +
+                ", restaurant=" + restaurant.getName() +
+                ", name='" + name + '\'' +
+                ", price=" + price +
+                '}';
+    }
 }

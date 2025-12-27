@@ -14,4 +14,14 @@ public class CartItem {
     @OneToOne
     private Item item;
     private short quantity;
+
+    @Override
+    public String toString() {
+        return "CartItem{" +
+                "id=" + id +
+//                ", participatedOrder=" + participatedOrder +
+                ", item=" + item +
+                ", quantity=" + quantity +
+                '}';
+    }
 }
