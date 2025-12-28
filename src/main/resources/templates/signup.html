@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Sign Up</title>
@@ -9,8 +9,8 @@
 
 <div class="auth-container">
     <h1>Create Account</h1>
-
-    <form class="auth-form" method="post">
+    <div><p th:text="${errorMessage}"></p></div>
+    <form class="auth-form" method="post" action="/signup">
         <label>
             Full Name
             <input type="text" name="fullName" required>
@@ -18,9 +18,8 @@
 
         <label>
             Email
-            <input type="text" name="username" required>
+            <input type="text" name="userName" required>
         </label>
-
 
         <button type="submit" class="primary-btn">Sign Up</button>
     </form>
