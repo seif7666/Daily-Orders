@@ -96,9 +96,7 @@ public class ParticipatedOrderService {
         return this.participatedOrderRepo.save(participatedOrder);
     }
 
-    public List<ParticipatedOrder> getAllOrdersForPerson(Person person) {
-        return this.participatedOrderRepo.findByParticipantOrderBySettled(person);
-    }
+
 
     public List<ParticipatedOrder> getAllParticipantOrdersForOrder(RestaurantOrder order) {
         List<ParticipatedOrder> participatedOrders=this.participatedOrderRepo.findByRestaurantOrder(order);

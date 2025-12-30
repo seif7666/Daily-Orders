@@ -18,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -38,10 +39,12 @@ public class HomeController {
             return "redirect:/login";
         }
         model.addAttribute("person", personDetails.getPerson());
-        List<OrderStatusDTO> orders = this.orderStatusService.getPersonsOrders(personDetails.getPerson());
         List<OrderDTO> restaurantOrders = this.orderService.getPersonOpenedOrders(personDetails.getPerson());
-        model.addAttribute("orders", orders);
         model.addAttribute("openedOrders", restaurantOrders);
+        Map<Integer,String> unsettledOrderMessages= this.orderStatusService.getUnsettledOrders(personDetails.getPerson());
+        model.addAttribute("unsettledOrderMessages", unsettledOrderMessages);
+        List<String> owedOrderMessages= this.orderStatusService.getOwedToOrders(personDetails.getPerson());
+        model.addAttribute("owedOrderMessages", owedOrderMessages);
         return "index";
     }
 

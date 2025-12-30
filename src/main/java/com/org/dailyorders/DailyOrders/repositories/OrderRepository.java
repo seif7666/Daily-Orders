@@ -18,5 +18,5 @@ public interface OrderRepository extends JpaRepository<RestaurantOrder, Integer>
 
     List<RestaurantOrder> findByStatus(String status);
 
-    List<RestaurantOrder> findByCreatedByAndStatusEquals(Person person, String string);
+    List<RestaurantOrder> findByCreatedByAndStatusNotLike(Person person, String string);
 }

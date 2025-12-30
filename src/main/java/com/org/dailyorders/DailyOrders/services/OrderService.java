@@ -56,7 +56,7 @@ public class OrderService {
     }
 
     public List<OrderDTO> getPersonOpenedOrders(Person person) {
-        List<RestaurantOrder> restaurantOrders = this.orderRepository.findByCreatedByAndStatusEquals(person, OrderStatus.OPENED.toString());
+        List<RestaurantOrder> restaurantOrders = this.orderRepository.findByCreatedByAndStatusNotLike(person, OrderStatus.CLOSED.toString());
         List<OrderDTO> ordersDTO = new LinkedList<>();
         restaurantOrders.forEach(order ->
                 ordersDTO.add(OrderDTO.builder()

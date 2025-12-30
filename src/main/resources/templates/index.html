@@ -25,22 +25,8 @@
         </a>
     </section>
 
-    <!-- Previous Orders -->
     <section class="orders">
-        <h2>Previous Orders</h2>
-
-        <ul class="restaurantOrder-list">
-            <li th:each="order: ${orders}">
-                <span th:text="${order.getOrderNumber()}"></span>
-                <span th:if="${order.isHasToPay()}" class="status pending" th:text="${order.getMessage()}"/>
-                <span th:if="${!order.isHasToPay()}" class="status completed" th:text="${order.getMessage()}"/>
-            </li>
-        </ul>
-    </section>
-
-    <section class="orders">
-        <h2>Your Opened Orders</h2>
-
+        <h2>Your Created Orders</h2>
         <ul class="restaurantOrder-list">
             <li th:each="order: ${openedOrders}">
                 <a th:href="@{'/order/'+${order.getOrderId()}}" class="icon-link icon-link-hover"
@@ -52,7 +38,33 @@
             </li>
         </ul>
     </section>
+    <div class="container border border-primary rounded">
+        <div class="row p-3">
+            <div class="col border border-info mx-3">
+                <section class="orders col">
+                    <h2>Unsettled Orders</h2>
+                    <ul class="restaurantOrder-list">
+                        <li th:each="order: ${unsettledOrderMessages.entrySet()}">
+                            <span th:text="${order.getValue()}"></span>
+                            <button class="btn btn-secondary">Settle</button>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+            <div class="col border border-info mx-3">
+                <section class="orders col">
+                    <h2>Owing Orders Orders</h2>
+                    <ul class="restaurantOrder-list">
+                        <li th:each="order: ${owedOrderMessages}">
+                            <span th:text="${order}"></span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </div>
 </div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
