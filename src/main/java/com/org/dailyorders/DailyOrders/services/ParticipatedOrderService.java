@@ -3,6 +3,7 @@ package com.org.dailyorders.DailyOrders.services;
 import com.org.dailyorders.DailyOrders.OrderException;
 import com.org.dailyorders.DailyOrders.controller.ReceivedPlacedOrder;
 import com.org.dailyorders.DailyOrders.dto.CartItemDTO;
+import com.org.dailyorders.DailyOrders.dto.ItemAggregateDTO;
 import com.org.dailyorders.DailyOrders.dto.PlacedOrderDTO;
 import com.org.dailyorders.DailyOrders.model.*;
 import com.org.dailyorders.DailyOrders.repositories.CartRepo;
@@ -81,7 +82,6 @@ public class ParticipatedOrderService {
                 .map(cartItem -> cartItem.getQuantity()* cartItem.getItem().getPrice()).reduce((float) 0, Float::sum));
         participatedOrderRepo.save(participatedOrder);
         this.cartRepo.saveAll(cartItems);
-
         return "";
     }
 
@@ -90,7 +90,6 @@ public class ParticipatedOrderService {
         if(participatedOrderOptional.isPresent()) {
             return participatedOrderOptional.get();
         }
-        System.out.println("No Existing Participated Order");
         ParticipatedOrder participatedOrder = new ParticipatedOrder();
         participatedOrder.setRestaurantOrder(order);
         participatedOrder.setParticipant(person);
@@ -99,5 +98,15 @@ public class ParticipatedOrderService {
 
     public List<ParticipatedOrder> getAllOrdersForPerson(Person person) {
         return this.participatedOrderRepo.findByParticipantOrderBySettled(person);
+    }
+
+    public List<ParticipatedOrder> getAllParticipantOrdersForOrder(RestaurantOrder order) {
+        List<ParticipatedOrder> participatedOrders=this.participatedOrderRepo.findByRestaurantOrder(order);
+        participatedOrders.forEach(o ->o.setCartItems(o.getCartItems().stream().filter(item->item.getQuantity()!=0).toList()));
+        return participatedOrders;
+    }
+
+    public List<ItemAggregateDTO> getCombinedItemsForOrder(RestaurantOrder order) {
+        return this.participatedOrderRepo.getAggregatedItemsForOrder(order.getOrderID());
     }
 }

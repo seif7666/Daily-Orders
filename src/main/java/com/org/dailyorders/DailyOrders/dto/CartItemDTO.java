@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-//@Builder
 public class CartItemDTO {
     private int itemID;
     private String itemName;

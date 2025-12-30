@@ -10,6 +10,7 @@ import com.org.dailyorders.DailyOrders.model.RestaurantOrder;
 import com.org.dailyorders.DailyOrders.repositories.OrderRepository;
 import com.org.dailyorders.DailyOrders.repositories.PersonRepo;
 import lombok.RequiredArgsConstructor;
+import org.aspectj.weaver.ast.Or;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -64,5 +65,24 @@ public class OrderService {
                         .build())
         );
         return ordersDTO;
+    }
+
+    public RestaurantOrder getOrderById(int id) {
+        return orderRepository.findById(id).orElse(null);
+    }
+
+    public void updateOrderStatus(int id) {
+        RestaurantOrder order=  orderRepository.findById(id).orElse(null);
+        String newStatus="";
+        if(order.getStatus().equals(OrderStatus.OPENED.toString()))
+            newStatus=OrderStatus.PENDING.toString();
+        else
+            newStatus= OrderStatus.CLOSED.toString();
+        order.setStatus(newStatus);
+        this.orderRepository.save(order);
+    }
+
+    public void deleteOrder(int id) {
+        this.orderRepository.deleteById(id);
     }
 }

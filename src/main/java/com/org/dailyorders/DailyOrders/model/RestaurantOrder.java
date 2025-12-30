@@ -19,7 +19,7 @@ public class RestaurantOrder {
     private Person createdBy;
     @ManyToOne(fetch = FetchType.EAGER)
     private Restaurant restaurant;
-    @OneToMany(mappedBy = "restaurantOrder")
+    @OneToMany(mappedBy = "restaurantOrder", cascade = CascadeType.ALL)
     private List<ParticipatedOrder> participatedOrders;
     private String status;
     private LocalDate orderDate;

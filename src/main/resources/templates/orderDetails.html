@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="|Order from ${restaurantName}|"></title>
+    <link rel="stylesheet" href="css/order.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+<div>
+    <h1 th:text="|Order from ${restaurantName}|"></h1>
+    <h2>
+        Order State is
+        <span th:if="${isOpened}">Opened</span>
+        <span th:if="${isPending}">Pending</span>
+    </h2>
+
+    <div class="container border">
+        <div class="row">
+            <div class="col border border-primary p-2 mb-2">
+                <h2>Participants</h2>
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <td>Person</td>
+                        <td>Order</td>
+                        <td>Price</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="order : ${participatedOrders}">
+                        <td th:text="${order.getParticipant().getName()}"/>
+                        <td>
+                            <ul>
+                                <li th:each="cartItem : ${order.getCartItems()}">
+                                    <span th:text="|${cartItem.getQuantity()} : ${cartItem.getItem().getName()}|"/>
+                                </li>
+                            </ul>
+                        </td>
+                        <td th:text="${order.getPrice()}"/>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col border border-success p-2 mb-2">
+                <h2>Items</h2>
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <td>Item Name</td>
+                        <td>Quantity</td>
+                        <td>Price</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.getName()}">
+                        <td th:text="${item.getTotalCount()}">
+                        <td th:text="${item.getTotalCount()*item.getPrice()}">
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="border border-primary border-5 rounded">
+
+                    <p class="padding" th:text="@{'Total price is  '+${price}+ ' EGP'}"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div style="text-align: center">
+        <button class="btn btn-primary" id="updateBtn" th:if="${isOpened}">Order Now!</button>
+        <button class="btn btn-primary" id="updateBtn" th:if="${isPending}">Close Order</button>
+        <button class="btn btn-danger"  id="deleteBtn" th:if="${isOpened}">Cancel Order</button>
+        <a href="/">
+            <button class="btn btn-info">Back</button>
+        </a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+<script th:inline="javascript">
+    let orderID = [[${orderId}]];
+    let func =  (methodName, message)=>{
+        return () => {
+            fetch(`/order/${orderID}`, {method: methodName})
+                .then(res => {
+                    if (res.status === 200)
+                        alert(`Order ${message} Successfully, you can return now.`);
+                    else
+                        alert("Error!");
+                });
+        };
+    }
+    document.getElementById('updateBtn').addEventListener('click',func('PUT', 'Updated'));
+    document.getElementById('deleteBtn').addEventListener('click',func('DELETE', 'Deleted'));
+
+</script>
+
+</body>
+</html>

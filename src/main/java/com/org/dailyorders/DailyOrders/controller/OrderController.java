@@ -1,8 +1,12 @@
 package com.org.dailyorders.DailyOrders.controller;
 
 import com.org.dailyorders.DailyOrders.dto.CartItemDTO;
+import com.org.dailyorders.DailyOrders.dto.ItemAggregateDTO;
 import com.org.dailyorders.DailyOrders.dto.PersonDetails;
 import com.org.dailyorders.DailyOrders.dto.PlacedOrderDTO;
+import com.org.dailyorders.DailyOrders.model.OrderStatus;
+import com.org.dailyorders.DailyOrders.model.ParticipatedOrder;
+import com.org.dailyorders.DailyOrders.model.RestaurantOrder;
 import com.org.dailyorders.DailyOrders.services.OrderService;
 import com.org.dailyorders.DailyOrders.services.ParticipantDetailsService;
 import com.org.dailyorders.DailyOrders.services.ParticipatedOrderService;
@@ -16,6 +20,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.util.List;
+import java.util.concurrent.atomic.DoubleAccumulator;
 
 
 @Controller
@@ -61,6 +69,36 @@ public class OrderController {
             return new ResponseEntity<>(message,HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>("Success", HttpStatus.CREATED);
+    }
+
+    @RequestMapping("order/{id}")
+    public ModelAndView getOpenedOrderDetails(@PathVariable int id, HttpServletRequest servletRequest, ModelAndView modelAndView) {
+        System.out.println("ID" + id);
+        RestaurantOrder order = this.orderService.getOrderById(id);
+        modelAndView.addObject("restaurantName", order.getRestaurant().getName());
+        List<ParticipatedOrder> participatedOrderList= participatedOrderService.getAllParticipantOrdersForOrder(order);
+        modelAndView.addObject("participatedOrders", participatedOrderList);
+        List<ItemAggregateDTO> cartItemsDTOs= this.participatedOrderService.getCombinedItemsForOrder(order);
+        modelAndView.addObject("items", cartItemsDTOs);
+        double price= cartItemsDTOs.stream().map(c->c.getPrice()*c.getTotalCount()).reduce( 0.0, Double::sum);
+        modelAndView.addObject("price", price);
+        modelAndView.addObject("isOpened",order.getStatus().equals(OrderStatus.OPENED.toString()));
+        modelAndView.addObject("isPending",order.getStatus().equals(OrderStatus.PENDING.toString()));
+        modelAndView.addObject("orderId",order.getOrderID());
+        modelAndView.setViewName("orderDetails");
+        return modelAndView;
+    }
+
+    @PutMapping("order/{id}")
+    public ResponseEntity<String> updateOrder(@PathVariable int id){
+        this.orderService.updateOrderStatus(id);
+        return new ResponseEntity<>("Success", HttpStatus.OK);
+    }
+
+    @DeleteMapping("order/{id}")
+    public ResponseEntity<String> deleteOrder(@PathVariable int id){
+        this.orderService.deleteOrder(id);
+        return new ResponseEntity<>("Success", HttpStatus.OK);
     }
 }
 
