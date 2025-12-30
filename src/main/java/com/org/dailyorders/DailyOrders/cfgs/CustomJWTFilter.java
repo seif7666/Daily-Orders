@@ -26,25 +26,30 @@ public class CustomJWTFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         System.out.println("doFilterInternal");
-        String authorizationToken= null;
-        for (Cookie cookie : request.getCookies()) {
-            if (cookie.getName().equals("AuthToken")) {
-                authorizationToken = cookie.getValue();
-                break;
+        try {
+            String authorizationToken= null;
+            for (Cookie cookie : request.getCookies()) {
+                if (cookie.getName().equals("AuthToken")) {
+                    authorizationToken = cookie.getValue();
+                    break;
+                }
             }
+            if (authorizationToken != null) {
+                System.out.println(authorizationToken);
+                UsernamePasswordAuthenticationToken authentication;//= SecurityContextHolder.getContext().getAuthentication();
+                UserDetails details = userDetailsService.loadUserByJWT(authorizationToken);
+                authentication = new UsernamePasswordAuthenticationToken(details.getUsername(), details.getPassword(), details.getAuthorities());
+                authentication.setDetails(details);
+                SecurityContextHolder.setContext(SecurityContextHolder.createEmptyContext());
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+                System.out.println("Authentication is "+ authentication.isAuthenticated());
+                System.out.println(authentication.getDetails());
+            }
+        } catch (Exception e) {
+//            throw new RuntimeException(e);
+        } finally {
+            filterChain.doFilter(request, response);
         }
-        if (authorizationToken != null) {
-            System.out.println(authorizationToken);
-            UsernamePasswordAuthenticationToken authentication;//= SecurityContextHolder.getContext().getAuthentication();
-            UserDetails details = userDetailsService.loadUserByJWT(authorizationToken);
-            authentication = new UsernamePasswordAuthenticationToken(details.getUsername(), details.getPassword(), details.getAuthorities());
-            authentication.setDetails(details);
-            SecurityContextHolder.setContext(SecurityContextHolder.createEmptyContext());
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            System.out.println("Authentication is "+ authentication.isAuthenticated());
-            System.out.println(authentication.getDetails());
-        }
-        filterChain.doFilter(request, response);
     }
 }
 

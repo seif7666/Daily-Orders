@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.ToString;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -20,7 +22,11 @@ public class RestaurantOrder {
     @OneToMany(mappedBy = "restaurantOrder")
     private List<ParticipatedOrder> participatedOrders;
     private String status;
+    private LocalDate orderDate;
 
+    public boolean isClosed(){
+        return this.status.equals(OrderStatus.CLOSED.toString());
+    }
 
     @Override
     public String toString() {

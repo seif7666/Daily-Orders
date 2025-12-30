@@ -25,7 +25,7 @@ public class ParticipantDetailsService implements UserDetailsService {
     private final ApplicationContext applicationContext;
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public PersonDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Optional<Person> person = personRepo.findByUserName(username);
         return retrievePersonFromOptional(username, person);
     }

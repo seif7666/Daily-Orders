@@ -17,8 +17,10 @@ public class ParticipatedOrder {
     private RestaurantOrder restaurantOrder;
     private boolean settled;
     private float price;
-    @OneToMany(mappedBy = "participatedOrder", fetch =  FetchType.EAGER)
+    @OneToMany(mappedBy = "participatedOrder", fetch =  FetchType.EAGER, cascade =   CascadeType.ALL)
     private List<CartItem> cartItems;
+
+
 
     @Override
     public String toString() {

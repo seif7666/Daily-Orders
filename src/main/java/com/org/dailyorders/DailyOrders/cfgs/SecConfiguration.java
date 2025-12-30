@@ -36,7 +36,6 @@ public class SecConfiguration {
 //                .formLogin((formLogin) -> formLogin
 //                        .loginPage("/login")
 //                        .loginProcessingUrl("/login"))
-                .anonymous(AbstractHttpConfigurer::disable)
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

@@ -7,11 +7,11 @@ import lombok.Data;
 @Data
 public class CartItem {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
     @ManyToOne
     private ParticipatedOrder participatedOrder;
-    @OneToOne
+    @ManyToOne
     private Item item;
     private short quantity;
 

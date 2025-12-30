@@ -4,10 +4,7 @@ import com.org.dailyorders.DailyOrders.OrderException;
 import com.org.dailyorders.DailyOrders.controller.ReceivedPlacedOrder;
 import com.org.dailyorders.DailyOrders.dto.CartItemDTO;
 import com.org.dailyorders.DailyOrders.dto.PlacedOrderDTO;
-import com.org.dailyorders.DailyOrders.model.CartItem;
-import com.org.dailyorders.DailyOrders.model.Item;
-import com.org.dailyorders.DailyOrders.model.ParticipatedOrder;
-import com.org.dailyorders.DailyOrders.model.RestaurantOrder;
+import com.org.dailyorders.DailyOrders.model.*;
 import com.org.dailyorders.DailyOrders.repositories.CartRepo;
 import com.org.dailyorders.DailyOrders.repositories.ItemRepo;
 import com.org.dailyorders.DailyOrders.repositories.OrderRepository;
@@ -29,11 +26,11 @@ public class ParticipatedOrderService {
     private final CartRepo cartRepo;
 
 
-    public PlacedOrderDTO retrieveRestaurantItems(int personId, int orderId) {
+    public PlacedOrderDTO retrieveRestaurantItems(Person person, int orderId) {
         RestaurantOrder order = orderRepository.findById(orderId).get();
         PlacedOrderDTO participatedOrder = PlacedOrderDTO.builder().orderID(orderId).build();
         participatedOrder.setCartItems(new HashMap<>());
-        Optional<ParticipatedOrder> participatedOrderOptional = this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, null);
+        Optional<ParticipatedOrder> participatedOrderOptional = this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, person);
         participatedOrderOptional.ifPresent(value -> fillCartItemWithPersistentValues(participatedOrder, value));
         List<Item> items = itemRepo.findByRestaurant(order.getRestaurant());
         Map<Integer, CartItemDTO> cartItems = participatedOrder.getCartItems();
@@ -64,24 +61,22 @@ public class ParticipatedOrderService {
         2- Check newly Items added to the restaurant.
         3- Start updating the order.
      */
-//    @Transactional(rollbackFor=Exception.class)
-    public String  placeOrder(ReceivedPlacedOrder placedOrderDTO, int personId) {
+    @Transactional(rollbackFor=Exception.class)
+    public String  placeOrder(ReceivedPlacedOrder placedOrderDTO, Person person) {
         RestaurantOrder order = orderRepository.findById(placedOrderDTO.getOrderID()).get();
-        ParticipatedOrder participatedOrder= getExistingOrCreateNewPlacedOrder(order,personId);
-
+        ParticipatedOrder participatedOrder= getExistingOrCreateNewPlacedOrder(order,person);
         String error=restaurantService.checkAddedItems(order.getRestaurant(),placedOrderDTO.getCartItems());
         if(error != null)
             return error;
         List<CartItem> cartItems= new LinkedList<>();
         for (CartItemDTO cartItemDTO : placedOrderDTO.getCartItems()){
-            CartItem cartItem = new CartItem();
             Item item= itemRepo.findByRestaurantAndName(order.getRestaurant(),cartItemDTO.getItemName());
+            CartItem cartItem = this.cartRepo.findByParticipatedOrderAndItem(participatedOrder,item).orElse(new CartItem());
             cartItem.setItem(item);
             cartItem.setQuantity((short)cartItemDTO.getQuantity());
             cartItem.setParticipatedOrder(participatedOrder);
             cartItems.add(cartItem);
         }
-//        participatedOrder.setParticipant();
         participatedOrder.setPrice(cartItems.stream()
                 .map(cartItem -> cartItem.getQuantity()* cartItem.getItem().getPrice()).reduce((float) 0, Float::sum));
         participatedOrderRepo.save(participatedOrder);
@@ -90,15 +85,19 @@ public class ParticipatedOrderService {
         return "";
     }
 
-    private ParticipatedOrder getExistingOrCreateNewPlacedOrder(RestaurantOrder order, int personId) {
-        Optional<ParticipatedOrder> participatedOrderOptional=  this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, null);
+    private ParticipatedOrder getExistingOrCreateNewPlacedOrder(RestaurantOrder order, Person person) {
+        Optional<ParticipatedOrder> participatedOrderOptional=  this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, person);
         if(participatedOrderOptional.isPresent()) {
             return participatedOrderOptional.get();
         }
         System.out.println("No Existing Participated Order");
         ParticipatedOrder participatedOrder = new ParticipatedOrder();
         participatedOrder.setRestaurantOrder(order);
-        participatedOrder.setParticipant(null);
-        return participatedOrder;
+        participatedOrder.setParticipant(person);
+        return this.participatedOrderRepo.save(participatedOrder);
+    }
+
+    public List<ParticipatedOrder> getAllOrdersForPerson(Person person) {
+        return this.participatedOrderRepo.findByParticipantOrderBySettled(person);
     }
 }

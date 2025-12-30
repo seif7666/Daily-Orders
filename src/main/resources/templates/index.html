@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Homepage</title>
     <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 </head>
 <body>
 
 <div class="container">
     <!-- Header -->
     <header class="header">
-        <h1>Welcome, <span id="username">John Doe</span></h1>
+        <h1>Welcome, <span id="username" th:text="${person.getName()}"></span></h1>
     </header>
 
     <!-- Actions Section -->
@@ -28,21 +30,33 @@
         <h2>Previous Orders</h2>
 
         <ul class="restaurantOrder-list">
-            <li>
-                <span>Order #1023</span>
-                <span class="status completed">Completed</span>
+            <li th:each="order: ${orders}">
+                <span th:text="${order.getOrderNumber()}"></span>
+                <span th:if="${order.isHasToPay()}" class="status pending" th:text="${order.getMessage()}"/>
+                <span th:if="${!order.isHasToPay()}" class="status completed" th:text="${order.getMessage()}"/>
             </li>
-            <li>
-                <span>Order #1024</span>
-                <span class="status pending">Pending</span>
-            </li>
-            <li>
-                <span>Order #1025</span>
-                <span class="status cancelled">Cancelled</span>
+        </ul>
+    </section>
+
+    <section class="orders">
+        <h2>Your Opened Orders</h2>
+
+        <ul class="restaurantOrder-list">
+            <li th:each="order: ${openedOrders}">
+                <a th:href="@{'/order/'+${order.getOrderId()}}" class="icon-link icon-link-hover"
+                   th:text="@{'Manage '+${order.getRestaurantName()}}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="bi" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+                    </svg>
+                </a>
             </li>
         </ul>
     </section>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
 
 </body>
 </html>
