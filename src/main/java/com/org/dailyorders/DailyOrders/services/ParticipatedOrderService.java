@@ -27,27 +27,20 @@ public class ParticipatedOrderService {
     private final CartRepo cartRepo;
 
 
-    public PlacedOrderDTO retrieveRestaurantItems(Person person, int orderId) {
+    public ParticipatedOrder retreiveParticipantOrder(Person person, int orderId) {
         RestaurantOrder order = orderRepository.findById(orderId).get();
-        PlacedOrderDTO participatedOrder = PlacedOrderDTO.builder().orderID(orderId).build();
-        participatedOrder.setCartItems(new HashMap<>());
         Optional<ParticipatedOrder> participatedOrderOptional = this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, person);
-        participatedOrderOptional.ifPresent(value -> fillCartItemWithPersistentValues(participatedOrder, value));
-        List<Item> items = itemRepo.findByRestaurant(order.getRestaurant());
-        Map<Integer, CartItemDTO> cartItems = participatedOrder.getCartItems();
-        for (Item item : items) {
-            CartItemDTO cartItemDTO = new CartItemDTO();
-            cartItemDTO.setItemID(item.getId());
-            cartItemDTO.setItemName(item.getName());
-            cartItemDTO.setQuantity(0);
-            if(!cartItems.containsKey(cartItemDTO.getItemID()))
-                cartItems.put(cartItemDTO.getItemID(), cartItemDTO);
-        }
+        if (participatedOrderOptional.isPresent())
+            return participatedOrderOptional.get();
+        ParticipatedOrder participatedOrder= new ParticipatedOrder();
+        participatedOrder.setRestaurantOrder(order);
+        participatedOrder.setParticipant(person);
+        participatedOrderRepo.save(participatedOrder);
         return participatedOrder;
     }
 
     private void fillCartItemWithPersistentValues(PlacedOrderDTO dto, ParticipatedOrder participatedOrder1) {
-        for(CartItem item: participatedOrder1.getCartItems()){
+        for (CartItem item : participatedOrder1.getCartItems()) {
             CartItemDTO cartItemDTO = new CartItemDTO();
             cartItemDTO.setItemID(item.getItem().getId());
             cartItemDTO.setItemName(item.getItem().getName());
@@ -62,32 +55,35 @@ public class ParticipatedOrderService {
         2- Check newly Items added to the restaurant.
         3- Start updating the order.
      */
-    @Transactional(rollbackFor=Exception.class)
-    public String  placeOrder(ReceivedPlacedOrder placedOrderDTO, Person person) {
+    @Transactional(rollbackFor = Exception.class)
+    public String placeOrder(ReceivedPlacedOrder placedOrderDTO, Person person) {
         RestaurantOrder order = orderRepository.findById(placedOrderDTO.getOrderID()).get();
-        ParticipatedOrder participatedOrder= getExistingOrCreateNewPlacedOrder(order,person);
-        String error=restaurantService.checkAddedItems(order.getRestaurant(),placedOrderDTO.getCartItems());
-        if(error != null)
+        ParticipatedOrder participatedOrder = getExistingOrCreateNewPlacedOrder(order, person);
+        String error = restaurantService.checkAddedItems(order.getRestaurant(), placedOrderDTO.getCartItems());
+        if (error != null)
             return error;
-        List<CartItem> cartItems= new LinkedList<>();
-        for (CartItemDTO cartItemDTO : placedOrderDTO.getCartItems()){
-            Item item= itemRepo.findByRestaurantAndName(order.getRestaurant(),cartItemDTO.getItemName());
-            CartItem cartItem = this.cartRepo.findByParticipatedOrderAndItem(participatedOrder,item).orElse(new CartItem());
+        List<CartItem> cartItems = new LinkedList<>();
+        for (CartItemDTO cartItemDTO : placedOrderDTO.getCartItems()) {
+            Item item = itemRepo.findByRestaurantAndName(order.getRestaurant(), cartItemDTO.getItemName());
+            CartItem cartItem = this.cartRepo.findByParticipatedOrderAndItem(participatedOrder, item).orElse(new CartItem());
             cartItem.setItem(item);
-            cartItem.setQuantity((short)cartItemDTO.getQuantity());
+            cartItem.setQuantity((short) cartItemDTO.getQuantity());
             cartItem.setParticipatedOrder(participatedOrder);
             cartItems.add(cartItem);
         }
-        participatedOrder.setPrice(cartItems.stream()
-                .map(cartItem -> cartItem.getQuantity()* cartItem.getItem().getPrice()).reduce((float) 0, Float::sum));
+        participatedOrder.setPrice(getNewPrice(participatedOrder));
         participatedOrderRepo.save(participatedOrder);
         this.cartRepo.saveAll(cartItems);
         return "";
     }
+    private float getNewPrice(ParticipatedOrder participatedOrder) {
+        return participatedOrder.getCartItems().stream()
+                .map(cartItem -> cartItem.getQuantity() * cartItem.getItem().getPrice()).reduce((float) 0, Float::sum);
+    }
 
     private ParticipatedOrder getExistingOrCreateNewPlacedOrder(RestaurantOrder order, Person person) {
-        Optional<ParticipatedOrder> participatedOrderOptional=  this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, person);
-        if(participatedOrderOptional.isPresent()) {
+        Optional<ParticipatedOrder> participatedOrderOptional = this.participatedOrderRepo.findByRestaurantOrderAndParticipant(order, person);
+        if (participatedOrderOptional.isPresent()) {
             return participatedOrderOptional.get();
         }
         ParticipatedOrder participatedOrder = new ParticipatedOrder();
@@ -97,10 +93,9 @@ public class ParticipatedOrderService {
     }
 
 
-
     public List<ParticipatedOrder> getAllParticipantOrdersForOrder(RestaurantOrder order) {
-        List<ParticipatedOrder> participatedOrders=this.participatedOrderRepo.findByRestaurantOrder(order);
-        participatedOrders.forEach(o ->o.setCartItems(o.getCartItems().stream().filter(item->item.getQuantity()!=0).toList()));
+        List<ParticipatedOrder> participatedOrders = this.participatedOrderRepo.findByRestaurantOrder(order);
+        participatedOrders.forEach(o -> o.setCartItems(o.getCartItems().stream().filter(item -> item.getQuantity() != 0).toList()));
         return participatedOrders;
     }
 
@@ -109,8 +104,47 @@ public class ParticipatedOrderService {
     }
 
     public void settleOrder(int orderId) {
-        ParticipatedOrder order= this.participatedOrderRepo.findById(orderId).get();
+        ParticipatedOrder order = this.participatedOrderRepo.findById(orderId).get();
         order.setSettled(true);
         this.participatedOrderRepo.save(order);
+    }
+
+    public List<CartItem> fillCartItems(ParticipatedOrder participatedOrder) {
+        List<Item> restaurantItems= this.itemRepo.findByRestaurant(participatedOrder.getRestaurantOrder().getRestaurant());
+        List<CartItem> cartItems= new LinkedList<>();
+        if(participatedOrder.getCartItems()!= null)
+            cartItems.addAll(participatedOrder.getCartItems());
+        for(Item item : restaurantItems){
+            boolean itemFound= checkItemExistence(item,cartItems);
+            if(itemFound)
+                continue;
+            CartItem item1 = new CartItem();
+            item1.setItem(item);
+        }
+        return cartItems;
+    }
+
+    private boolean checkItemExistence(Item item, List<CartItem> cartItems) {
+        for (CartItem cartItem : cartItems) {
+            if(cartItem.getItem().equals(item))
+                return true;
+        }
+        return false;
+    }
+
+    @Transactional
+    public void updateItemPrice(int id, float price) {
+        Item item= this.itemRepo.findById(id).get();
+        item.setPrice(price);
+        this.itemRepo.save(item);
+        updateOpenedOrdersContainingItem(item);
+    }
+
+    private void updateOpenedOrdersContainingItem(Item item) {
+        List<ParticipatedOrder> participatedOrders= this.participatedOrderRepo.getAllOrdersUsingTheItemAndOpened(item.getId());
+        for (ParticipatedOrder participatedOrder : participatedOrders) {
+            participatedOrder.setPrice(this.getNewPrice(participatedOrder));
+        }
+        this.participatedOrderRepo.saveAll(participatedOrders);
     }
 }

@@ -17,12 +17,27 @@
         </div>
         <div class="cart">
             <ul id="cart">
-                <li class="cartItem" th:each="item : ${placedOrder.getCartItems().values()}">
-                    <span>
-                        <label class="itemName" th:text="${item.getItemName()}" th:name="${item.getItemName()}">
-                        </label>
-                            <input class="quan" type="number" th:value="${item.getQuantity()}">
-                    </span>
+                <li class="cartItem container" th:each="cartItem : ${cartItems}">
+                    <div class="row">
+                        <div class="col-sm-3 d-flex justify-content-between text-center" >
+                            <label class="itemName" th:text="${cartItem.getItem().getName()}"
+                                   th:name="${cartItem.getItem().getName()}">
+                            </label>
+                            <input class="quan" type="number" th:value="${cartItem.getQuantity()}"
+                                   placeholder="quantity">
+                        </div>
+<!--                        <div class="col">-->
+<!--                        </div>-->
+                        <div class="col-sm-6">
+                            <label class="itemPrice">Item Price</label>
+                            <input class="itemPriceInput" th:id="|itemPrice_${cartItem.getItem().getId()}|"
+                                   th:value="${cartItem.getItem().getPrice()}" type="number">
+                            <btn th:id="|itemPriceBtn_${cartItem.getItem().getId()}|" class="btn btn-secondary priceChangeBtn">Update
+                                Item
+                                Price
+                            </btn>
+                        </div>
+                    </div>
                 </li>
             </ul>
         </div>
@@ -42,10 +57,9 @@
 
 <script src="js/joinOrder.js"></script>
 <script th:inline="javascript">
-    let order = [[${placedOrder}]];
+    let order = [[${participatedOrderID}]];
     console.log(order);
     document.querySelector('#submitOrder').addEventListener('click', (event) => {
-        console.log('Called');
         let listElements = document.querySelectorAll('.cartItem');
         console.log(listElements);
         let items = [];
@@ -59,7 +73,6 @@
                 price = priceField.value;
             let text = textField.value;
             if (textField.value == null) {
-                console.log(textField);
                 text = textField.getAttribute('name')
             }
             return {'itemName': text, 'quantity': quanField.value, 'pricePerItem': price};
@@ -70,7 +83,7 @@
                 items.push(getValuesFromElement(elem));
         }
         let sentObject = JSON.stringify({
-            orderID: order.orderID,
+            orderID: order,
             cartItems: items
         });
         console.log(sentObject);
@@ -81,12 +94,14 @@
             },
             body: sentObject
         }).then(res => {
-            if(res.status === 201)
+            if (res.status === 201) {
                 alert('Item Created Successfully!\nYou can go back now.');
-            else{
+                location.reload();
+
+            } else {
                 return res.text();
             }
-        }).then(data=>alert(`Error\n${data}`))
+        }).then(data => alert(`Error\n${data}`))
             .catch(reason => {
                 console.log(reason);
                 alert(reason);

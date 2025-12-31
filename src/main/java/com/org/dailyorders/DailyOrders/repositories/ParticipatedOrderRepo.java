@@ -45,4 +45,18 @@ public interface ParticipatedOrderRepo extends JpaRepository<ParticipatedOrder,I
                     """
     )
     List<PersonOwingDTO> getOwedPersons(int personID);
+
+    @Query(
+            nativeQuery = true,
+            value = """
+                    SELECT po.*  FROM participated_order po
+                                                		JOIN cart_item ci on ci.participated_order_id =po.id\s
+                                                		JOIN item i on i.id =ci.item_id\s
+                                                		JOIN restaurant_order ro on ro.orderid =po.restaurant_order_orderid\s
+                                                		WHERE\s
+                                                			ro.status <> 'CLOSED'
+                                                            AND i.id  =:itemId
+                    """
+    )
+    List<ParticipatedOrder> getAllOrdersUsingTheItemAndOpened(int itemId);
 }

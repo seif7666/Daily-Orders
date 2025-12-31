@@ -4,9 +4,7 @@ import com.org.dailyorders.DailyOrders.dto.CartItemDTO;
 import com.org.dailyorders.DailyOrders.dto.ItemAggregateDTO;
 import com.org.dailyorders.DailyOrders.dto.PersonDetails;
 import com.org.dailyorders.DailyOrders.dto.PlacedOrderDTO;
-import com.org.dailyorders.DailyOrders.model.OrderStatus;
-import com.org.dailyorders.DailyOrders.model.ParticipatedOrder;
-import com.org.dailyorders.DailyOrders.model.RestaurantOrder;
+import com.org.dailyorders.DailyOrders.model.*;
 import com.org.dailyorders.DailyOrders.services.OrderService;
 import com.org.dailyorders.DailyOrders.services.ParticipantDetailsService;
 import com.org.dailyorders.DailyOrders.services.ParticipatedOrderService;
@@ -49,8 +47,11 @@ public class OrderController {
         } catch (UsernameNotFoundException e) {
             return "redirect:/login";
         }
-        PlacedOrderDTO placedOrderDTOList = participatedOrderService.retrieveRestaurantItems(personDetails.getPerson(), orderId);
-        model.addAttribute("placedOrder", placedOrderDTOList);
+        ParticipatedOrder participatedOrder = participatedOrderService.retreiveParticipantOrder(personDetails.getPerson(), orderId);
+        model.addAttribute("participatedOrderID", participatedOrder.getId());
+        List<CartItem>cartItems= participatedOrderService.fillCartItems(participatedOrder);
+        model.addAttribute("cartItems", cartItems);
+
         return "placeOrder";
     }
 
@@ -115,6 +116,14 @@ public class OrderController {
         this.participatedOrderService.settleOrder(orderId);
         return new ResponseEntity<>("Success", HttpStatus.OK);
 
+    }
+
+
+    @PutMapping("/item/{id}")
+    @ResponseBody
+    public ResponseEntity<String> updateItem(@PathVariable int id, @RequestBody Item item){
+        this.participatedOrderService.updateItemPrice(id, item.getPrice());
+        return new ResponseEntity<>("Success", HttpStatus.OK);
     }
 }
 
