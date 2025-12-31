@@ -100,6 +100,22 @@ public class OrderController {
         this.orderService.deleteOrder(id);
         return new ResponseEntity<>("Success", HttpStatus.OK);
     }
+
+    @PutMapping("/order/{orderId}/settle")
+    @ResponseBody
+    public ResponseEntity<String> settleOrder(@PathVariable int orderId, HttpServletRequest  servletRequest){
+        String username= Helper.getUsernameFromCookie(servletRequest);
+        PersonDetails personDetails;
+        try {
+            personDetails = this.participantDetailsService.loadUserByUsername(username);
+            System.out.println(personDetails.getPerson().getName());
+        } catch (UsernameNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        this.participatedOrderService.settleOrder(orderId);
+        return new ResponseEntity<>("Success", HttpStatus.OK);
+
+    }
 }
 
 

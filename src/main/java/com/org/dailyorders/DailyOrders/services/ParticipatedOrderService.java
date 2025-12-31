@@ -107,4 +107,10 @@ public class ParticipatedOrderService {
     public List<ItemAggregateDTO> getCombinedItemsForOrder(RestaurantOrder order) {
         return this.participatedOrderRepo.getAggregatedItemsForOrder(order.getOrderID());
     }
+
+    public void settleOrder(int orderId) {
+        ParticipatedOrder order= this.participatedOrderRepo.findById(orderId).get();
+        order.setSettled(true);
+        this.participatedOrderRepo.save(order);
+    }
 }

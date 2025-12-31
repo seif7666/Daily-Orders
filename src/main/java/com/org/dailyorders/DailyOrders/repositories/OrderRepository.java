@@ -13,7 +13,7 @@ import java.util.List;
 @Repository
 public interface OrderRepository extends JpaRepository<RestaurantOrder, Integer> {
 
-    @Query(nativeQuery = true, value = "SELECT COUNT(*)  FROM  restaurant_order O where O.restaurant_id = :restaurantId and O.status= 'OPENED'")
+    @Query(nativeQuery = true, value = "SELECT COUNT(*)  FROM  restaurant_order O where O.restaurant_id = :restaurantId and O.status = 'OPENED'")
     int isOrderOpenForTheRestaurant(@Param("restaurantId") int restaurantId);
 
     List<RestaurantOrder> findByStatus(String status);

@@ -72,9 +72,8 @@ public class HomeController {
             model.setStatus(HttpStatus.NOT_ACCEPTABLE);
             return model;
         }
-        System.out.println("Created");
         orderService.createNewOrder(personDetails.getPerson(), restaurantID);
-        model.setViewName("redirect:/createOrder");
+        model.setViewName("redirect:/");
         return model;
     }
 
@@ -82,13 +81,16 @@ public class HomeController {
     public ModelAndView createNewRestaurant(Restaurant restaurant, ModelAndView model) {
         try {
             restaurantService.createNewRestaurant(restaurant);
-            model.setViewName("redirect:/");
+            model.setViewName("create-order");
+            model.getModel().put("restaurants", restaurantService.getAll());
+            model.setStatus(HttpStatus.CREATED);
+            model.getModel().put("ErrorMessage", "Restaurant created successfully, you can create an order now for it!");
         } catch (Exception e) {
             e.printStackTrace();
             model.getModel().put("ErrorMessage", e.getMessage());
             model.getModel().put("restaurants", restaurantService.getAll());
             model.setStatus(HttpStatus.NOT_ACCEPTABLE);
-            model.setViewName("redirect:/");
+            model.setViewName("create-order");
         }
         return model;
     }
