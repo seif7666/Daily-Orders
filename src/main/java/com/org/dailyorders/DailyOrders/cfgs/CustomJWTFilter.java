@@ -25,7 +25,6 @@ public class CustomJWTFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        System.out.println("doFilterInternal");
         try {
             String authorizationToken= null;
             for (Cookie cookie : request.getCookies()) {
@@ -35,15 +34,12 @@ public class CustomJWTFilter extends OncePerRequestFilter {
                 }
             }
             if (authorizationToken != null) {
-                System.out.println(authorizationToken);
                 UsernamePasswordAuthenticationToken authentication;//= SecurityContextHolder.getContext().getAuthentication();
                 UserDetails details = userDetailsService.loadUserByJWT(authorizationToken);
                 authentication = new UsernamePasswordAuthenticationToken(details.getUsername(), details.getPassword(), details.getAuthorities());
                 authentication.setDetails(details);
                 SecurityContextHolder.setContext(SecurityContextHolder.createEmptyContext());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                System.out.println("Authentication is "+ authentication.isAuthenticated());
-                System.out.println(authentication.getDetails());
             }
         } catch (Exception e) {
 //            throw new RuntimeException(e);

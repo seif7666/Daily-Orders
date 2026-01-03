@@ -50,6 +50,7 @@
                     <tr>
                         <td>Item Name</td>
                         <td>Quantity</td>
+                        <td>PricePerItem</td>
                         <td>Price</td>
                     </tr>
                     </thead>
@@ -57,6 +58,10 @@
                     <tr th:each="item : ${items}">
                         <td th:text="${item.getName()}">
                         <td th:text="${item.getTotalCount()}">
+                        <td>
+                            <input th:value="${item.getPricePerItem()}" th:id="|changePriceField_${item.getItemId()}|"/>
+                            <button class="priceBtn" th:id="|changePriceBtn_${item.getItemId()}|">Update Price</button>
+                        </td>
                         <td th:text="${item.getTotalCount()*item.getPrice()}">
                     </tr>
                     </tbody>
@@ -73,7 +78,7 @@
     <div style="text-align: center">
         <button class="btn btn-primary" id="updateBtn" th:if="${isOpened}">Order Now!</button>
         <button class="btn btn-primary" id="updateBtn" th:if="${isPending}">Close Order</button>
-        <button class="btn btn-danger"  id="deleteBtn" th:if="${isOpened}">Cancel Order</button>
+        <button class="btn btn-danger" id="deleteBtn" th:if="${isOpened}">Cancel Order</button>
         <a href="/">
             <button class="btn btn-info">Back</button>
         </a>
@@ -86,7 +91,7 @@
 
 <script th:inline="javascript">
     let orderID = [[${orderId}]];
-    let func =  (methodName, message)=>{
+    let func = (methodName, message) => {
         return () => {
             fetch(`/order/${orderID}`, {method: methodName})
                 .then(res => {
@@ -97,8 +102,11 @@
                 });
         };
     }
-    document.getElementById('updateBtn').addEventListener('click',func('PUT', 'Updated'));
-    document.getElementById('deleteBtn').addEventListener('click',func('DELETE', 'Deleted'));
+    document.getElementById('updateBtn').addEventListener('click', func('PUT', 'Updated'));
+    document.getElementById('deleteBtn').addEventListener('click', func('DELETE', 'Deleted'));
+
+    let priceButtons= document.getElementsByClassName('priceBtn');
+
 
 </script>
 

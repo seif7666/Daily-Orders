@@ -35,6 +35,7 @@ public class ParticipatedOrderService {
         ParticipatedOrder participatedOrder= new ParticipatedOrder();
         participatedOrder.setRestaurantOrder(order);
         participatedOrder.setParticipant(person);
+        participatedOrder.setCartItems(new  ArrayList<>());
         participatedOrderRepo.save(participatedOrder);
         return participatedOrder;
     }
@@ -57,14 +58,15 @@ public class ParticipatedOrderService {
      */
     @Transactional(rollbackFor = Exception.class)
     public String placeOrder(ReceivedPlacedOrder placedOrderDTO, Person person) {
-        RestaurantOrder order = orderRepository.findById(placedOrderDTO.getOrderID()).get();
-        ParticipatedOrder participatedOrder = getExistingOrCreateNewPlacedOrder(order, person);
-        String error = restaurantService.checkAddedItems(order.getRestaurant(), placedOrderDTO.getCartItems());
+        System.out.println("placedOrderDTO:"+placedOrderDTO);
+        ParticipatedOrder participatedOrder = this.participatedOrderRepo.findById(placedOrderDTO.getOrderID()).get();
+        Restaurant restaurant= participatedOrder.getRestaurantOrder().getRestaurant();
+        String error = restaurantService.checkAddedItems(restaurant, placedOrderDTO.getCartItems());
         if (error != null)
             return error;
         List<CartItem> cartItems = new LinkedList<>();
         for (CartItemDTO cartItemDTO : placedOrderDTO.getCartItems()) {
-            Item item = itemRepo.findByRestaurantAndName(order.getRestaurant(), cartItemDTO.getItemName());
+            Item item = itemRepo.findByRestaurantAndName(restaurant, cartItemDTO.getItemName());
             CartItem cartItem = this.cartRepo.findByParticipatedOrderAndItem(participatedOrder, item).orElse(new CartItem());
             cartItem.setItem(item);
             cartItem.setQuantity((short) cartItemDTO.getQuantity());
@@ -120,12 +122,14 @@ public class ParticipatedOrderService {
                 continue;
             CartItem item1 = new CartItem();
             item1.setItem(item);
+            cartItems.add(item1);
         }
         return cartItems;
     }
 
-    private boolean checkItemExistence(Item item, List<CartItem> cartItems) {
+    private boolean checkItemExistence(Item item, List<CartItem> cartItems) {;
         for (CartItem cartItem : cartItems) {
+            System.out.println(cartItem);
             if(cartItem.getItem().equals(item))
                 return true;
         }

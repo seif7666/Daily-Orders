@@ -25,12 +25,12 @@ public interface ParticipatedOrderRepo extends JpaRepository<ParticipatedOrder,I
     @Query(
             nativeQuery = true,
             value = """
-                    SELECT i.name AS 'Name' , i.price AS 'PRICE' , sum(ci.quantity )  as 'TotalCount'
-                                                            FROM participated_order po
-                                                                    join cart_item ci on ci.participated_order_id = po.id
-                                                                    join item i ON i.id = ci.item_id
-                                                                        where po.restaurant_order_orderid =:orderId
-                                        		                            group by  i.price , i.name
+                    SELECT i.id AS itemId,i.name AS 'Name', i.price  as 'PricePerItem' , i.price AS 'PRICE' , sum(ci.quantity )  as 'TotalCount'
+                                                                                FROM participated_order po
+                                                                                        join cart_item ci on ci.participated_order_id = po.id
+                                                                                        join item i ON i.id = ci.item_id
+                                                                                            where po.restaurant_order_orderid =:orderId
+                                                            		                            group by  i.price , i.name, i.id,i.price\s
                     """
     )
     List<ItemAggregateDTO> getAggregatedItemsForOrder(int orderId);
