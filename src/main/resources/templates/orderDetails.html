@@ -59,7 +59,7 @@
                         <td th:text="${item.getName()}">
                         <td th:text="${item.getTotalCount()}">
                         <td>
-                            <input th:value="${item.getPricePerItem()}" th:id="|changePriceField_${item.getItemId()}|"/>
+                            <input th:value="${item.getPricePerItem()}" th:id="|changePriceField_${item.getItemId()}|" type="number"/>
                             <button class="priceBtn" th:id="|changePriceBtn_${item.getItemId()}|">Update Price</button>
                         </td>
                         <td th:text="${item.getTotalCount()*item.getPrice()}">
@@ -88,9 +88,13 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
+<script type="module" src="/js/helpers.js"></script>
 
-<script th:inline="javascript">
+<script th:inline="javascript" type="module">
+    import {updatePrice} from "/js/helpers.js";
     let orderID = [[${orderId}]];
+    let items= [[${items}]];
+    console.log(items);
     let func = (methodName, message) => {
         return () => {
             fetch(`/order/${orderID}`, {method: methodName})
@@ -106,6 +110,28 @@
     document.getElementById('deleteBtn').addEventListener('click', func('DELETE', 'Deleted'));
 
     let priceButtons= document.getElementsByClassName('priceBtn');
+    function updateItemPrice(event){
+        let itemId= event.target.id;
+        itemId= Number.parseInt(itemId.split("_")[1]);
+        const priceTextField= document.getElementById(`changePriceField_${itemId}`);
+        const newPriceValue= Number.parseFloat(priceTextField.value);
+        const item=items.filter(item => item.itemId ===itemId)[0];
+        const oldPriceVal= item.pricePerItem;
+        if(newPriceValue===oldPriceVal){
+            alert('Price Per Item has not changed!');
+            return;
+        }
+        if(isNaN(newPriceValue) || newPriceValue<=0){
+            alert("Invalid Value!");
+            return;
+        }
+        //Fetch
+        updatePrice(itemId,newPriceValue);
+
+    }
+    for(let btn of priceButtons){
+        btn.addEventListener('click',updateItemPrice);
+    }
 
 
 </script>

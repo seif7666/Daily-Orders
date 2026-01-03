@@ -1,11 +1,16 @@
 package com.org.dailyorders.DailyOrders.dto;
 
-public interface ItemAggregateDTO {
-    int getItemId();
-    String getName();
-    float getPricePerItem();
-    double getPrice();
-    int getTotalCount();
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+
+@Data
+@RequiredArgsConstructor
+public class ItemAggregateDTO {
+    private final int itemId;
+    private final String name;
+    private final float pricePerItem;
+    private final double price;
+    private final int totalCount;
 
 
 }

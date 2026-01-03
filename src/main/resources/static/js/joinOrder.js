@@ -1,3 +1,4 @@
+import {updatePrice} from "./helpers.js";
 let button = document.querySelector('#addItem');
 let ulList = document.querySelector('#cart');
 let currentItems = document.querySelector('.cartItem');
@@ -42,12 +43,8 @@ function createElement(className, type, value) {
     return elem;
 }
 
-// document.querySelector('#submitOrder').addEventListener('click',(event)=>{
-//
-//     }
-// );
-
 let priceUpdateBtns = document.getElementsByClassName('priceChangeBtn');
+
 
 function updateItemPrice(event) {
     console.log('Called!')
@@ -55,18 +52,7 @@ function updateItemPrice(event) {
     itemID = Number.parseInt(itemID.split("_")[1]);
     let priceTextField = document.getElementById(`itemPrice_${itemID}`);
     let newPrice = priceTextField.value;
-    fetch(`/item/${itemID}`, {
-        method: 'PUT', headers: {
-            "Content-Type": "application/json"
-        }, body: JSON.stringify({'price': newPrice})
-    })
-        .then(res => {
-            if (res.status === 200) {
-                alert('Price Updated!');
-                location.reload();
-            } else
-                alert('Error!');
-        });
+    updatePrice(itemID,newPrice);
 }
 
 for (let btn of priceUpdateBtns)
